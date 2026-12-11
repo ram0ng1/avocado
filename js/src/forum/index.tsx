@@ -2911,7 +2911,13 @@ app.initializers.add(
     // reinseriria a cada redraw, forçando recálculo de estilo. Os filhos de um
     // <footer> sobem para a raiz, porque o mount já é <footer id="footer">.
     let _avFooterContent: string | null = null;
-    override(Footer.prototype, 'view', function () {
+    // Desde o 2.1 o core desenha no Footer o que as extensões põem em Footer.items();
+    // o original() traz isso (no 2.0 devolve null), depois do rodapé do tema.
+    override(Footer.prototype, 'view', function (original) {
+      return [avocadoFooterView(), original()];
+    });
+
+    function avocadoFooterView() {
       // O rodapé do tema (admin › Aparência › Rodapé) ocupa o lugar do HTML
       // colado em "Editar rodapé personalizado": os dois juntos seriam dois rodapés.
       if (settingEnabled('avocadoFooterEnabled', false)) return m(AvocadoFooter);
@@ -2949,7 +2955,7 @@ app.initializers.add(
         }
       }
       return _avFooterContent ? trustedHtml(_avFooterContent) : null;
-    });
+    }
 
     // ── Guest link gating ─────────────────────────────────────────────────────
     // Com avocadoHideLinksForGuests, links no corpo dos posts viram um cadeado que
