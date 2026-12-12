@@ -89,6 +89,19 @@ function ensureLogoViewBox(): void {
 /** O rodapé do tema está desligado? Os cards de conteúdo dele dependem disso. */
 const footerOff = (): boolean => !getBool('avocado.footer_enabled');
 
+// O HTML de exemplo fica aqui e só os textos passam pelo tradutor: no Flarum 2 uma
+// tradução não pode ter tag com atributo (o core tira os atributos e o exemplo saía vazio).
+const customHeroPlaceholder = (): string =>
+  [
+    '<div class="AvocadoHome-heroBannerContent">',
+    `  <h1 class="AvocadoHome-heroBannerTitle">${trans('ramon-avocado.admin.settings.custom_hero_html_placeholder_title', 'Welcome!')}</h1>`,
+    `  <p class="AvocadoHome-heroBannerDesc">${trans(
+      'ramon-avocado.admin.settings.custom_hero_html_placeholder_desc',
+      'Anything you want — links, images, buttons.'
+    )}</p>`,
+    '</div>',
+  ].join('\n');
+
 const CARDS: CardDef[] = [
   // ── Aparência ──────────────────────────────────────────────────────────────
   {
@@ -510,10 +523,7 @@ const CARDS: CardDef[] = [
                 'ramon-avocado.admin.settings.custom_hero_html_help',
                 "HTML injected inside the hero banner overlay (replaces .AvocadoHome-heroBannerContent). Inline '<style>' tags are supported."
               )}
-              placeholder={trans(
-                'ramon-avocado.admin.settings.custom_hero_html_placeholder',
-                '<div class="AvocadoHome-heroBannerContent">\n  <h1 class="AvocadoHome-heroBannerTitle">Welcome!</h1>\n  <p class="AvocadoHome-heroBannerDesc">Anything you want — links, images, buttons.</p>\n</div>'
-              )}
+              placeholder={customHeroPlaceholder()}
               rows={10}
               className="AvocadoAdmin-codeField"
             />
