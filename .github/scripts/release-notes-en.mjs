@@ -65,13 +65,42 @@ async function fetchPr(number) {
 
 /** "EN: …" numa linha própria da descrição (também dentro de um comentário HTML). */
 function englishTitle(pr) {
-  const match = (pr.body || '').match(/^[ \t]*(?:<!--[ \t]*)?EN[ \t]*:[ \t]*(.+?)[ \t]*(?:-->)?[ \t]*$/im);
+  const match = String(pr.body || '').match(/^[ \t]*(?:<!--[ \t]*)?EN[ \t]*:[ \t]*(.+?)[ \t]*(?:-->)?[ \t]*$/im);
 
-  return (match?.[1] || pr.title).trim();
+  return plainText(match?.[1] || pr.title);
 }
 
-function line(pr) {
-  return `- ${englishTitle(pr)} ([#${pr.number}](${pr.html_url})) by [@${pr.user.login}](${pr.user.html_url})`;
+const MAX_TITLE = 200;
+
+/**
+ * O título vem de quem escreveu o PR e vai para o release e para o fórum como
+ * Markdown: uma linha só, sem caracteres de controle e sem `<` `>` `[` `]`
+ * crus. Assim ele não abre HTML nem comentário (o `<!-- en -->` que separa as
+ * partes do release) e não monta link próprio.
+ */
+function plainText(value) {
+  const text = String(value ?? '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[<>[\]\\]/g, (char) => ({ '<': '&lt;', '>': '&gt;', '[': '\\[', ']': '\\]', '\\': '\\\\' })[char]);
+
+  return text.length > MAX_TITLE ? `${text.slice(0, MAX_TITLE - 1).trimEnd()}…` : text;
+}
+
+/** Login do GitHub (ou de app, `nome[bot]`); qualquer outra coisa fica de fora. */
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(\[bot\])?$/;
+
+/** Os links são montados aqui, a partir do número e do login validados, e não copiados da API. */
+function line(pr, number) {
+  const login = String(pr.user?.login ?? '');
+  const prLink = `[#${number}](${repoUrl}/pull/${number})`;
+
+  if (!LOGIN.test(login)) return `- ${englishTitle(pr)} (${prLink})`;
+
+  const profile = login.endsWith('[bot]') ? `https://github.com/apps/${login.slice(0, -'[bot]'.length)}` : `https://github.com/${login}`;
+
+  return `- ${englishTitle(pr)} (${prLink}) by [@${login}](${profile})`;
 }
 
 const prs = [];
@@ -79,6 +108,10 @@ const prs = [];
 for (const number of prNumbers()) {
   try {
     const pr = await fetchPr(number);
+
+    // O número que vale é o do histórico git; as labels só são comparadas por nome.
+    pr.number = number;
+    pr.labels = Array.isArray(pr.labels) ? pr.labels.filter((label) => typeof label?.name === 'string') : [];
 
     if (!pr.labels.some((label) => label.name === EXCLUDE)) prs.push(pr);
   } catch (error) {
@@ -95,7 +128,7 @@ const uncategorized = prs.filter((pr) => !pr.labels.some((label) => CATEGORIES.s
 
 if (uncategorized.length) {
   uncategorized.forEach((pr) => {
-    out.push(line(pr));
+    out.push(line(pr, pr.number));
     placed.add(pr.number);
   });
   out.push('');
@@ -108,7 +141,7 @@ for (const [label, title] of CATEGORIES) {
 
   out.push(`### ${title}`, '');
   items.forEach((pr) => {
-    out.push(line(pr));
+    out.push(line(pr, pr.number));
     placed.add(pr.number);
   });
   out.push('');
