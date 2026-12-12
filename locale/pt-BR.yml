@@ -186,11 +186,8 @@ ramon-avocado:
       custom_hero_enabled_help: "Substitui o conteúdo padrão do banner (ícone, título, descrição, botões Entrar/Cadastrar-se) pelo seu HTML. O wrapper do banner, a imagem de fundo e o overlay permanecem. Exibido apenas para convidados — igual ao banner padrão."
       custom_hero_html_label: HTML do banner personalizado
       custom_hero_html_help: "HTML injetado dentro do overlay do banner (substitui .AvocadoHome-heroBannerContent). Tags style inline são suportadas."
-      custom_hero_html_placeholder: |-
-        <div class="AvocadoHome-heroBannerContent">
-          <h1 class="AvocadoHome-heroBannerTitle">Bem-vindo!</h1>
-          <p class="AvocadoHome-heroBannerDesc">O que você quiser — links, imagens, botões.</p>
-        </div>
+      custom_hero_html_placeholder_title: "Bem-vindo!"
+      custom_hero_html_placeholder_desc: "O que você quiser — links, imagens, botões."
 
       # Search
       search_v1_label: Ativar estilo da busca V1
