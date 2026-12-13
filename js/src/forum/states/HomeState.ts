@@ -1,6 +1,7 @@
 import app from 'flarum/forum/app';
 import { numberOr, apiInclude } from '../utils';
 import { firstPostLikes } from '../utils/likes';
+import { stickyRank } from '../utils/sticky';
 
 /**
  * Sem firstPost/lastPost: resumo, capa, curtidas e a última resposta do card vêm
@@ -124,8 +125,8 @@ export default class HomeState {
 
     const result = this.feedCandidates()
       .sort((a, b) => {
-        const aSticky = a.isSticky?.() ? 1 : 0;
-        const bSticky = b.isSticky?.() ? 1 : 0;
+        const aSticky = stickyRank(a);
+        const bSticky = stickyRank(b);
         if (bSticky !== aSticky) return bSticky - aSticky;
         return sort === 'latest' ? lastPosted(b) - lastPosted(a) : this.discussionScore(b) - this.discussionScore(a);
       })
@@ -433,8 +434,8 @@ export default class HomeState {
       .filter(Boolean)
       .filter((d) => this.isShowcaseDiscussion(d))
       .sort((a, b) => {
-        const aSticky = a.isSticky?.() ? 1 : 0;
-        const bSticky = b.isSticky?.() ? 1 : 0;
+        const aSticky = stickyRank(a);
+        const bSticky = stickyRank(b);
         if (bSticky !== aSticky) return bSticky - aSticky;
         return (new Date(b.createdAt?.()) as any) - (new Date(a.createdAt?.()) as any);
       })
