@@ -35,6 +35,7 @@ $extensionStylesheets = [
     'datlechin-mermaid' => 'extensions/Mermaid.less',
     'linkrobins-support' => 'extensions/Support.less',
     'linkrobins-wiki' => 'extensions/Wiki.less',
+    'ernestdefoe-depot' => 'extensions/Depot.less',
 ];
 
 // Com o ernestdefoe/wardrobe os ->content() de todos os temas rodam em toda página;
