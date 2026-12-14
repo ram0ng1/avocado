@@ -1,8 +1,10 @@
+import app from 'flarum/forum/app';
 import DiscussionListState from 'flarum/forum/states/DiscussionListState';
 import type Discussion from 'flarum/common/models/Discussion';
 import type { DiscussionListParams } from 'flarum/forum/states/DiscussionListState';
 import type { PaginatedListRequestParams } from 'flarum/common/states/PaginatedListState';
 import { apiInclude } from '../utils';
+import { stickyRank } from '../utils/sticky';
 
 // Sem firstPost/lastPost: o ThreadCard lê resumo, curtidas e a última resposta
 // de atributos da discussão, e incluir os posts custava o render do s9e de dois
@@ -25,13 +27,39 @@ export default class DiscussionFeedState<P extends DiscussionListParams = Discus
 
   /** Garante as relações que o ThreadCard exige, seja qual for o feed. */
   requestParams(): PaginatedListRequestParams {
-    const params = super.requestParams();
-    return { ...params, include: FEED_INCLUDE() };
+    const params: any = { ...super.requestParams(), include: FEED_INCLUDE() };
+
+    // "Recentes" é a ordem padrão da API (-lastPostedAt). Mandada explícita, o
+    // servidor a trata como escolha do leitor e não fixa nada: o flarum/sticky
+    // e o huseyinfiliz/stickiest só ordenam (e o Stickiest só tira os fixados
+    // por tag de "Todas as discussões") quando o pedido vem sem sort. Sem
+    // filtro ou só com o de tag, a lista é a mesma do índice do core.
+    if (this.usesServerDefaultOrder()) delete params.sort;
+
+    return params;
+  }
+
+  /** O feed está na ordem padrão, sem busca e sem outro filtro além da tag? */
+  private usesServerDefaultOrder(): boolean {
+    const p: any = this.getParams();
+    if ((p.sort || 'latest') !== 'latest' || p.q) return false;
+
+    return Object.keys(p.filter || {}).every((key) => key === 'tag');
+  }
+
+  /** A tag do feed, para os fixados por tag do Stickiest (null fora de uma tag). */
+  private filterTagId(): string | null {
+    const slug = (this.getParams() as any).filter?.tag;
+    if (typeof slug !== 'string' || !slug || slug.includes(',')) return null;
+
+    const tag: any = app.store.getBy('tags', 'slug', slug);
+    return tag?.id?.() ?? null;
   }
 
   /**
-   * Discussões de todas as páginas carregadas, fixadas no topo. A view itera isto,
-   * não `getPages()`.
+   * Discussões de todas as páginas carregadas, fixadas no topo (super fixadas do
+   * Stickiest, depois as fixadas na tag do feed, depois as fixadas). A view itera
+   * isto, não `getPages()`.
    */
   flatItems(): Discussion[] {
     const flat: Discussion[] = [];
@@ -39,7 +67,8 @@ export default class DiscussionFeedState<P extends DiscussionListParams = Discus
       const items = Array.isArray(page.items) ? page.items : (page.items as any).data || [];
       items.forEach((d: any) => d && flat.push(d));
     });
-    flat.sort((a: any, b: any) => (b.isSticky?.() ? 1 : 0) - (a.isSticky?.() ? 1 : 0));
+    const tagId = this.filterTagId();
+    flat.sort((a: any, b: any) => stickyRank(b, tagId) - stickyRank(a, tagId));
     return flat;
   }
 

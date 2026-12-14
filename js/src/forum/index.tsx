@@ -121,6 +121,7 @@ import classList from 'flarum/common/utils/classList';
 import humanTime from 'flarum/common/utils/humanTime';
 import { installSupportCompat, isSupportPage, isSupportTicketPage, supportToolbar } from './utils/support';
 import { installWikiCompat, isWikiIndexPage, isWikiPage, wikiToolbar } from './utils/wiki';
+import { depotToolbar, isDepotIndexPage, isDepotPage } from './utils/depot';
 import installComposerDock from './utils/composerDock';
 import installComposerPreview from './utils/composerPreview';
 import installComposerMorph from './utils/composerMorph';
@@ -1764,6 +1765,9 @@ app.initializers.add(
       // O índice do linkrobins/wiki, pelo mesmo motivo: o botão "Novo artigo" e
       // as categorias moram na sidebar dele (ver utils/wiki.tsx).
       if (isWikiIndexPage(this.attrs.className)) return null;
+      // O índice do ernestdefoe/depot também: "Enviar" e as categorias moram na
+      // sidebar dele (ver utils/depot.tsx).
+      if (isDepotIndexPage(this.attrs.className)) return null;
       return (
         <div className="AvocadoNav-helper">
           <IndexSidebar key={m.route.get()} />
@@ -1778,7 +1782,9 @@ app.initializers.add(
     // A página de um ticket do linkrobins/support traz o próprio hero (o mesmo
     // da discussão, montado em utils/support.tsx) e por isso fica de fora das
     // duas camadas que apagam o hero das demais páginas de extensão.
-    const keepsOwnHero = (cls) => isSupportTicketPage(cls);
+    // As páginas do ernestdefoe/depot também: o hero delas é o banner da
+    // categoria e, no arquivo, o título com os botões de download.
+    const keepsOwnHero = (cls) => isSupportTicketPage(cls) || isDepotPage(cls);
 
     // Camada 1: tira o item 'hero' do layout.
     extend(PageStructure.prototype, 'mainItems', function (items) {
@@ -1806,6 +1812,16 @@ app.initializers.add(
         return (
           <div className="Page-content" id="main-content">
             {wikiToolbar(this)}
+            {this.content}
+          </div>
+        );
+      }
+      // O Depot já tem o título no próprio hero; no índice a sidebar dele volta
+      // como barra logo abaixo.
+      if (isDepotPage(cls)) {
+        return (
+          <div className="Page-content" id="main-content">
+            {depotToolbar(this)}
             {this.content}
           </div>
         );
