@@ -1,0 +1,28 @@
+// ernestdefoe/depot. As páginas dele trazem o próprio hero (banner da
+// categoria, destaque e, no arquivo, o título com os botões de download) e o
+// índice traz a própria sidebar ("Enviar" e as categorias). O JS mantém o hero
+// e devolve a sidebar como barra abaixo dele (ver utils/depot.tsx).
+
+.AvocadoDepot-toolbar {
+  .avocado-extension-toolbar();
+
+  // "Enviar" vem primeiro na sidebar; na barra ele fecha a linha.
+  @media @tablet-up {
+    .IndexPage-nav.sideNav > ul > li.App-primaryControl {
+      order: 2;
+    }
+  }
+}
+
+// O App.less esconde .Page-hero nas páginas de extensão com quatro classes
+// (rede de segurança para extensões que readicionam o hero); aqui são cinco.
+.Page.IndexPage.DepotPage:not(.DiscussionPage):not(.IndexPage--avocadoRoot) .Page-hero,
+.Page.DepotFilePage:not(.DiscussionPage):not(.IndexPage--avocadoRoot):not(.IndexPage) .Page-hero {
+  display: block !important;
+}
+
+@media @tablet-up {
+  .Page.DepotPage .Page-content > .AvocadoDepot-toolbar {
+    margin-top: 24px;
+  }
+}
