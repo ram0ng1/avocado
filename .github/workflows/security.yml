@@ -69,7 +69,7 @@ jobs:
         # Advanced Security) — nesse caso o upload emite warning. O artefato
         # ao final do job é o canal de resultados que sempre funciona.
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           sarif_file: semgrep-generic.sarif
           category: semgrep
@@ -111,7 +111,7 @@ jobs:
       - name: Upload SARIF — Flarum v2
         if: always()
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           sarif_file: semgrep-flarum.sarif
           category: flarum-v2-security
