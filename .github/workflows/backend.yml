@@ -21,7 +21,7 @@ concurrency:
 jobs:
   run:
     # Fixado por SHA, como as outras actions do repositório (2.x).
-    uses: flarum/framework/.github/workflows/REUSABLE_backend.yml@31061a0c9e1c79f663c2774b16bd492abfc650bf  # 2.x
+    uses: flarum/framework/.github/workflows/REUSABLE_backend.yml@5754b20af675ae7164235f16b8c310de6558f52e  # 2.x
     with:
       enable_backend_testing: true
       enable_phpstan: true
